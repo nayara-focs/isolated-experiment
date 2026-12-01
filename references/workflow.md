@@ -13,6 +13,30 @@ Its `early_finalization_v2` research checkpoint and staged writing instructions
 apply to the coordinator only. They do not add a web call limit or a quantitative
 writing checkpoint to the independent task workflow described here.
 
+## Requirements
+
+The current implementation supports Apple Silicon macOS, Python 3.11 or newer,
+macOS Command Line Tools and a compatible native Codex CLI. It has been exercised
+with CLI 0.172.0; another version must pass compatibility checks. Python scripts
+use the standard library, so no pip installation is required.
+
+Before preparation, the normal Codex CLI must already be signed in with ChatGPT.
+This launcher currently reads a file based login at `~/.codex/auth.json`; a login
+stored only in the system keychain is not supported. Preparation copies the login
+into denied private control storage without printing it. Do not put credentials
+in `task.md`, `experiment.json`, supporting inputs or source commits.
+
+The selected Codex executable must be native. Shell and JavaScript wrappers are
+rejected. If normal executable discovery does not locate it, use the optional
+`codex_bin` field to select the installed native binary. Missing Command Line
+Tools, unsupported CLI features or missing subscription authentication stop
+preparation. Do not disable isolation checks to work around a failure.
+
+See [the isolation boundary](isolation.md) for what remains accessible and what
+local validation does and does not establish.
+
+## Task files and settings
+
 Keep task.md and experiment.json together wherever you prefer. The launcher copies
 only the task and explicitly listed supporting files into the new workspace.
 You do not need to place the task inside the destination folder yourself. Keep
@@ -21,9 +45,12 @@ exist when preparation starts.
 
 The settings file stores the experiment name, destination, task and input paths,
 web choice, model, reasoning, soft token target and elapsed limit. All substantive
-choices are explicit. The existing [smoke example](../tests/examples/subscription-smoke/experiment.json)
-contains illustrative technical test settings. It is an example, not a default budget
-or model for future research. Copy and edit it for a new task.
+choices are explicit. The [single task template](../examples/single-task/experiment.json) and its
+[task](../examples/single-task/task.md) provide a small starting example. Copy both
+files into your own specification folder, then edit them for your task. Its model
+and allowances are illustrative, not default budgets for future research.
+The separate [smoke example](../tests/examples/subscription-smoke/experiment.json)
+is for the launcher's exact technical test only.
 
 An optional codex_bin field can select the native Codex executable when it is
 not available through your terminal PATH. Other unknown fields are rejected.
