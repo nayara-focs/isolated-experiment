@@ -36,11 +36,14 @@ Review the example model and budget before launching. Input paths are relative t
 
 ### 3. Preview, prepare, then launch
 
+The path ending in `experiment.json` points to the **settings file to read**, created in step 2. Preparation reads that file and creates a separate run folder using its `destination` and `name` values. With this template, that new folder is `~/Projects/experiment-runs/first-task-001/`.
+
 ```bash
 # Preview only: creates nothing and makes no model calls.
 python3 scripts/prepare.py --preview ~/Projects/experiment-specs/first-task/experiment.json
 
-# Create the run folder and check isolation. Still no model calls.
+# Read the settings file; create the run at destination/name and check isolation.
+# Still no model calls.
 python3 scripts/prepare.py ~/Projects/experiment-specs/first-task/experiment.json
 
 # After preparation reports configured_not_started, start the task.
