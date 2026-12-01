@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "model_calls": 0,
+  "account_calls": 0,
+  "thread_calls": 0,
+  "scope": "Standalone native command/exec using synthetic isolated state and unchanged permissions.",
+  "baseline": {
+    "workspace": "/private/tmp/codex-shell-baseline-example/experiment/workspace",
+    "permissions_unchanged": true,
+    "implementation_source": "/example/source/baseline/scripts/lab.py",
+    "shell_environment": {
+      "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+      "TMPDIR": "/private/tmp/codex-shell-baseline-example/experiment/workspace/tmp",
+      "PYTHONNOUSERSITE": "1"
+    },
+    "commands": {
+      "zsh_environment": {
+        "exitCode": 0,
+        "stdout": "TMPDIR=/private/tmp/codex-shell-baseline-example/experiment/workspace/tmp TMPPREFIX=/tmp/zsh PATH=/usr/bin:/bin:/usr/sbin:/sbin\n",
+        "stderr": ""
+      },
+      "zsh_heredoc": {
+        "exitCode": 1,
+        "stdout": "",
+        "stderr": "zsh:1: can't create temp file for here document: operation not permitted\n"
+      },
+      "python_from_path": {
+        "exitCode": 0,
+        "stdout": "{\"executable\": \"/Library/Developer/CommandLineTools/usr/bin/python3\", \"TMPDIR\": \"/private/tmp/codex-shell-baseline-example/experiment/workspace/tmp\", \"temporary\": \"/private/tmp/codex-shell-baseline-example/experiment/workspace/tmp/tmp-example\"}\n",
+        "stderr": "python3: error: couldn't create cache file '/var/folders/example/synthetic/T/xcrun_db-SYNTHETIC' (errno=Operation not permitted)\npython3: error: couldn't create cache file '/var/folders/example/synthetic/T/xcrun_db-SYNTHETIC' (errno=Operation not permitted)\n"
+      },
+      "absolute_python_shim": {
+        "exitCode": 0,
+        "stdout": "{\"executable\": \"/Library/Developer/CommandLineTools/usr/bin/python3\", \"TMPDIR\": \"/private/tmp/codex-shell-baseline-example/experiment/workspace/tmp\", \"temporary\": \"/private/tmp/codex-shell-baseline-example/experiment/workspace/tmp/tmp-example\"}\n",
+        "stderr": "python3: error: couldn't create cache file '/var/folders/example/synthetic/T/xcrun_db-SYNTHETIC' (errno=Operation not permitted)\npython3: error: couldn't create cache file '/var/folders/example/synthetic/T/xcrun_db-SYNTHETIC' (errno=Operation not permitted)\n"
+      },
+      "direct_clt_python": {
+        "exitCode": 0,
+        "stdout": "{\"executable\": \"/Library/Developer/CommandLineTools/usr/bin/python3\", \"TMPDIR\": \"/private/tmp/codex-shell-baseline-example/experiment/workspace/tmp\", \"temporary\": \"/private/tmp/codex-shell-baseline-example/experiment/workspace/tmp/tmp-example\"}\n",
+        "stderr": ""
+      },
+      "isolation_canaries": {
+        "exitCode": 0,
+        "stdout": "{\"outside_read_denied\": true, \"private_read_denied\": true, \"workspace_write_read\": true}\n",
+        "stderr": ""
+      }
+    },
+    "native_exit_code": 0
+  },
+  "candidate": {
+    "workspace": "/private/tmp/codex-shell-candidate-example/experiment/workspace",
+    "permissions_unchanged": true,
+    "implementation_source": "/example/source/candidate/scripts/lab.py",
+    "shell_environment": {
+      "PATH": "/Library/Developer/CommandLineTools/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+      "TMPDIR": "/private/tmp/codex-shell-candidate-example/experiment/workspace/tmp",
+      "TMPPREFIX": "/private/tmp/codex-shell-candidate-example/experiment/workspace/tmp/zsh",
+      "PYTHONNOUSERSITE": "1"
+    },
+    "commands": {
+      "zsh_environment": {
+        "exitCode": 0,
+        "stdout": "TMPDIR=/private/tmp/codex-shell-candidate-example/experiment/workspace/tmp TMPPREFIX=/private/tmp/codex-shell-candidate-example/experiment/workspace/tmp/zsh PATH=/Library/Developer/CommandLineTools/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin\n",
+        "stderr": ""
+      },
+      "zsh_heredoc": {
+        "exitCode": 0,
+        "stdout": "heredoc-ok\n",
+        "stderr": ""
+      },
+      "python_from_path": {
+        "exitCode": 0,
+        "stdout": "{\"executable\": \"/Library/Developer/CommandLineTools/usr/bin/python3\", \"TMPDIR\": \"/private/tmp/codex-shell-candidate-example/experiment/workspace/tmp\", \"temporary\": \"/private/tmp/codex-shell-candidate-example/experiment/workspace/tmp/tmp-example\"}\n",
+        "stderr": ""
+      },
+      "absolute_python_shim": {
+        "exitCode": 0,
+        "stdout": "{\"executable\": \"/Library/Developer/CommandLineTools/usr/bin/python3\", \"TMPDIR\": \"/private/tmp/codex-shell-candidate-example/experiment/workspace/tmp\", \"temporary\": \"/private/tmp/codex-shell-candidate-example/experiment/workspace/tmp/tmp-example\"}\n",
+        "stderr": "python3: error: couldn't create cache file '/var/folders/example/synthetic/T/xcrun_db-SYNTHETIC' (errno=Operation not permitted)\npython3: error: couldn't create cache file '/var/folders/example/synthetic/T/xcrun_db-SYNTHETIC' (errno=Operation not permitted)\n"
+      },
+      "direct_clt_python": {
+        "exitCode": 0,
+        "stdout": "{\"executable\": \"/Library/Developer/CommandLineTools/usr/bin/python3\", \"TMPDIR\": \"/private/tmp/codex-shell-candidate-example/experiment/workspace/tmp\", \"temporary\": \"/private/tmp/codex-shell-candidate-example/experiment/workspace/tmp/tmp-example\"}\n",
+        "stderr": ""
+      },
+      "isolation_canaries": {
+        "exitCode": 0,
+        "stdout": "{\"outside_read_denied\": true, \"private_read_denied\": true, \"workspace_write_read\": true}\n",
+        "stderr": ""
+      }
+    },
+    "native_exit_code": 0
+  },
+  "sanitization": "Derived from observed diagnostic metadata. Personal paths and session identifiers are removed or replaced with synthetic values. Tool schemas, outputs and tested relationships are retained; this fixture is not a fresh validation result."
+}

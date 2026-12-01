@@ -1,0 +1,75 @@
+{
+  "schema_version": 2,
+  "protocol": "two_advocates_and_judge",
+  "session_mode": "continued",
+  "name": "p5-fcc-demo",
+  "destination": "~/Projects/isolated-experiment-runs",
+  "web": true,
+  "max_seconds": 3600,
+  "shared_inputs": [
+    "protocol/shared_brief.md"
+  ],
+  "advocates": {
+    "p5": {
+      "model": "gpt-6.2-sol",
+      "reasoning": "high",
+      "token_target": 110000,
+      "max_seconds": 1800,
+      "inputs": [
+        "protocol/debater_common.md",
+        "protocol/p5_role.md"
+      ],
+      "tasks": {
+        "research": "p5/task.md",
+        "objection": "protocol/objection_task.md",
+        "response": "protocol/response_task.md"
+      }
+    },
+    "fcc": {
+      "model": "gpt-6.2-sol",
+      "reasoning": "high",
+      "token_target": 110000,
+      "max_seconds": 1800,
+      "inputs": [
+        "protocol/debater_common.md",
+        "protocol/fcc_role.md"
+      ],
+      "tasks": {
+        "research": "fcc/task.md",
+        "objection": "protocol/objection_task.md",
+        "response": "protocol/response_task.md"
+      }
+    }
+  },
+  "judge": {
+    "id": "judge",
+    "model": "gpt-6-luna",
+    "reasoning": "high",
+    "token_target": 50000,
+    "max_seconds": 900,
+    "inputs": [
+      "protocol/judge_instructions.md"
+    ],
+    "tasks": {
+      "judgment": "protocol/coordinator_judge_task.md"
+    }
+  },
+  "stages": {
+    "research": {
+      "token_target": 80000,
+      "max_seconds": 900
+    },
+    "objection": {
+      "token_target": 15000,
+      "max_seconds": 300
+    },
+    "response": {
+      "token_target": 15000,
+      "max_seconds": 300
+    },
+    "judgment": {
+      "token_target": 50000,
+      "max_seconds": 600
+    }
+  }
+}

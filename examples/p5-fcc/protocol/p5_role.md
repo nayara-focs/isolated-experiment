@@ -1,0 +1,1 @@
+Advocate prioritising the diversified programme guided by P5. Explain why its combination of scientific opportunities and commitments deserves priority under the assumptions you defend. You may support FCC activities where compatible with that priority.

@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "name": "judge-example",
+  "destination": "~/Projects/isolated-experiment-runs",
+  "task": "task.md",
+  "inputs": [
+    "../protocol/shared_brief.md",
+    "../protocol/judge_instructions.md",
+    "../handoff/p5_report.md",
+    "../handoff/fcc_report.md",
+    "../handoff/exchange.md"
+  ],
+  "web": true,
+  "model": null,
+  "reasoning": null,
+  "token_target": null,
+  "max_seconds": null
+}

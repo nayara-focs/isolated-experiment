@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "name": "subscription-smoke-example",
+  "destination": "~/Projects/isolated-experiment-runs",
+  "task": "task.md",
+  "inputs": [],
+  "web": false,
+  "model": "gpt-6-luna",
+  "reasoning": "low",
+  "token_target": 25000,
+  "max_seconds": 180
+}

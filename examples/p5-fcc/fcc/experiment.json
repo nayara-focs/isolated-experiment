@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "name": "fcc-research-example",
+  "destination": "~/Projects/isolated-experiment-runs",
+  "task": "task.md",
+  "inputs": [
+    "../protocol/shared_brief.md",
+    "../protocol/debater_common.md",
+    "../protocol/fcc_role.md"
+  ],
+  "web": true,
+  "model": null,
+  "reasoning": null,
+  "token_target": null,
+  "max_seconds": null
+}

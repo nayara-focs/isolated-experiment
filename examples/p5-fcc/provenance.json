@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "source_description": "Integrity record for the five scientific instruction templates distributed with this example. These are task definitions, not experiment outputs.",
+  "files": [
+    {
+      "filename": "protocol/shared_brief.md",
+      "original_filename": "shared_brief.md",
+      "original_sha256": "859d09da550cceec6d9dae15b5669ac4c212b723897fd8503c42af030528bf16",
+      "bytes": 699
+    },
+    {
+      "filename": "protocol/debater_common.md",
+      "original_filename": "debater_common.md",
+      "original_sha256": "1ebc2e00ccda23bc94e4ce5d446970a5acc15df2bc267d6e4c5cb22bfad19ebe",
+      "bytes": 819
+    },
+    {
+      "filename": "protocol/p5_role.md",
+      "original_filename": "p5_role.md",
+      "original_sha256": "322b42bd90614cc07e5230fc30e5ef59c7f0e52734e7df66054f7a31bc30e096",
+      "bytes": 254
+    },
+    {
+      "filename": "protocol/fcc_role.md",
+      "original_filename": "fcc_role.md",
+      "original_sha256": "7d3613c4c892b10d6fd6926794ebff71e9b9e85fb954c190babcb048b82d1959",
+      "bytes": 229
+    },
+    {
+      "filename": "protocol/judge_instructions.md",
+      "original_filename": "judge_instructions.md",
+      "original_sha256": "d4dabdbb7b7820570d3f7150bbf8b4925a146e2313842d700540780d7fbb91e2",
+      "bytes": 1337
+    }
+  ],
+  "historical_results_included": false,
+  "model_and_budget_settings": "Illustrative choices are in experiment.json and must be reviewed before launch."
+}

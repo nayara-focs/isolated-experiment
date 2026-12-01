@@ -1,0 +1,68 @@
+{
+  "observed_cli_version": "0.172.0",
+  "workspace": "/private/tmp/codex-local-environment-proof-example/experiment/workspace",
+  "probe_root": "/private/tmp/codex-local-environment-proof-example",
+  "results": {
+    "initialize_scope": {
+      "home_matches_temporary": true,
+      "platformOs": "macos"
+    },
+    "environment_status": {
+      "status": "ready"
+    },
+    "environment_info": {
+      "shell": {
+        "name": "zsh",
+        "path": "/bin/zsh"
+      },
+      "cwd": "file:///private/tmp/codex-local-environment-proof-example/experiment/workspace"
+    },
+    "empty": {
+      "thread": {
+        "environments": [],
+        "ephemeral": true,
+        "turns": []
+      },
+      "cwd": "/private/tmp/codex-local-environment-proof-example/experiment/workspace",
+      "runtimeWorkspaceRoots": [],
+      "activePermissionProfile": {
+        "id": "experiment",
+        "extends": ":workspace"
+      }
+    },
+    "explicit_local": {
+      "thread": {
+        "environments": [
+          {
+            "environmentId": "local",
+            "cwd": "/private/tmp/codex-local-environment-proof-example/experiment/workspace",
+            "runtimeWorkspaceRoots": [
+              "/private/tmp/codex-local-environment-proof-example/experiment/workspace"
+            ]
+          }
+        ],
+        "ephemeral": true,
+        "turns": []
+      },
+      "cwd": "/private/tmp/codex-local-environment-proof-example/experiment/workspace",
+      "runtimeWorkspaceRoots": [
+        "/private/tmp/codex-local-environment-proof-example/experiment/workspace"
+      ],
+      "activePermissionProfile": {
+        "id": "experiment",
+        "extends": ":workspace"
+      }
+    },
+    "standalone_command_probe": {
+      "exitCode": 71,
+      "stdout": "",
+      "stderr": "sandbox-exec: sandbox_apply: Operation not permitted\n"
+    }
+  },
+  "model_turns": 0,
+  "account_calls": 0,
+  "ephemeral_thread_start_calls": 2,
+  "exit_code": 0,
+  "limitation": "command/exec validates standalone local RPC execution and profile, not model tool routing inside the selected thread.",
+  "sanitization": "Derived from observed diagnostic metadata. Personal paths and session identifiers are removed or replaced with synthetic values. Tool schemas, outputs and tested relationships are retained; this fixture is not a fresh validation result."
+}

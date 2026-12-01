@@ -1,0 +1,1 @@
+Advocate prioritising the staged FCC programme. Explain why its scientific opportunities and commitments deserve priority under the assumptions you defend. You may support other P5 activities where compatible with that priority.

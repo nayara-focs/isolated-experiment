@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "observed_cli_version": "0.172.0",
+  "scope": "Additional-tools metadata only. Original schemas and format retained; descriptions replaced; no messages, tasks, replies or auth.",
+  "provenance": [
+    {
+      "role": "p5",
+      "line_number": 3,
+      "declaration_sha256": "54002d443aac8586f8783b358244b17cab22f12f6a33ae003862b0e65c706b3c"
+    },
+    {
+      "role": "fcc",
+      "line_number": 3,
+      "declaration_sha256": "54002d443aac8586f8783b358244b17cab22f12f6a33ae003862b0e65c706b3c"
+    }
+  ],
+  "declaration": {
+    "type": "additional_tools",
+    "role": "developer",
+    "tools": [
+      {
+        "type": "namespace",
+        "name": "functions",
+        "description": "Sanitized observed namespace metadata.",
+        "tools": [
+          {
+            "type": "custom",
+            "name": "exec",
+            "description": "declare const tools: { apply_patch(args: {}): Promise<unknown>; };\ndeclare const tools: { create_goal(args: {}): Promise<unknown>; };\ndeclare const tools: { exec_command(args: {}): Promise<unknown>; };\ndeclare const tools: { get_goal(args: {}): Promise<unknown>; };\ndeclare const tools: { list_mcp_resource_templates(args: {}): Promise<unknown>; };\ndeclare const tools: { list_mcp_resources(args: {}): Promise<unknown>; };\ndeclare const tools: { read_mcp_resource(args: {}): Promise<unknown>; };\ndeclare const tools: { update_goal(args: {}): Promise<unknown>; };\ndeclare const tools: { view_image(args: {}): Promise<unknown>; };\ndeclare const tools: { write_stdin(args: {}): Promise<unknown>; };\ndeclare const tools: { clock__curr_time(args: {}): Promise<unknown>; };\ndeclare const tools: { web__run(args: {}): Promise<unknown>; };",
+            "format": {
+              "type": "grammar",
+              "syntax": "lark",
+              "definition": "\nstart: pragma_source | plain_source\npragma_source: PRAGMA_LINE NEWLINE SOURCE\nplain_source: SOURCE\n\nPRAGMA_LINE: /[ \\t]*\\/\\/ @exec:[^\\r\\n]*/\nNEWLINE: /\\r?\\n/\nSOURCE: /[\\s\\S]+/\n"
+            }
+          },
+          {
+            "type": "function",
+            "name": "wait",
+            "description": "Sanitized observed tool metadata.",
+            "strict": false,
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "cell_id": {
+                  "type": "string",
+                  "description": "Identifier of the running exec cell."
+                },
+                "max_tokens": {
+                  "type": "number",
+                  "description": "Output token budget for this wait call. Defaults to 10000 tokens."
+                },
+                "terminate": {
+                  "type": "boolean",
+                  "description": "True stops the running exec cell; false or omitted waits for output."
+                },
+                "yield_time_ms": {
+                  "type": "number",
+                  "description": "Wait before yielding more output. Defaults to 10000 ms."
+                }
+              },
+              "required": [
+                "cell_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "type": "function",
+            "name": "request_user_input",
+            "description": "Sanitized observed tool metadata.",
+            "strict": false,
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "questions": {
+                  "type": "array",
+                  "description": "Questions to show the user. Prefer 1 and do not exceed 3",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "header": {
+                        "type": "string",
+                        "description": "Short header label shown in the UI (12 or fewer chars)."
+                      },
+                      "id": {
+                        "type": "string",
+                        "description": "Stable identifier for mapping answers (snake_case)."
+                      },
+                      "options": {
+                        "type": "array",
+                        "description": "Provide 2-3 mutually exclusive choices. Put the recommended option first and suffix its label with \"(Recommended)\". Do not include an \"Other\" option in this list; the client will add a free-form \"Other\" option automatically.",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "description": {
+                              "type": "string",
+                              "description": "One short sentence explaining impact/tradeoff if selected."
+                            },
+                            "label": {
+                              "type": "string",
+                              "description": "User-facing label (1-5 words)."
+                            }
+                          },
+                          "required": [
+                            "label",
+                            "description"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "question": {
+                        "type": "string",
+                        "description": "Single-sentence prompt shown to the user."
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "header",
+                      "question",
+                      "options"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "questions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "type": "function",
+            "name": "request_user_input_async",
+            "description": "Sanitized observed tool metadata.",
+            "strict": false,
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "questions": {
+                  "type": "array",
+                  "description": "One or more self-contained questions to present together, in display order.",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "options": {
+                        "type": "array",
+                        "description": "Suggested answers, in display order. Put the recommended answer first; the first option is preselected by default. The user can select one option or enter a free-text answer. Do not include an Other option or a free-text placeholder; the UI provides free-text input automatically. Omit options for a free-text-only question.",
+                        "items": {
+                          "type": "string"
+                        },
+                        "minItems": 1
+                      },
+                      "title": {
+                        "type": "string",
+                        "description": "The complete question shown to the user, including any context needed to answer it."
+                      }
+                    },
+                    "required": [
+                      "title"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "questions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "type": "function",
+            "name": "send_message_to_user_async",
+            "description": "Sanitized observed tool metadata.",
+            "strict": false,
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string",
+                  "description": "The concise question or update to send to the user."
+                }
+              },
+              "required": [
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ]
+      },
+      {
+        "type": "namespace",
+        "name": "clock",
+        "description": "Sanitized observed namespace metadata.",
+        "tools": [
+          {
+            "type": "function",
+            "name": "sleep",
+            "description": "Sanitized observed tool metadata.",
+            "strict": false,
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "duration_ms": {
+                  "type": "number",
+                  "description": "How long to sleep in milliseconds. Must be between 1 and 43200000."
+                }
+              },
+              "required": [
+                "duration_ms"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "sanitization": "Derived from observed diagnostic metadata. Personal paths and session identifiers are removed or replaced with synthetic values. Tool schemas, outputs and tested relationships are retained; this fixture is not a fresh validation result."
+}

@@ -1,0 +1,224 @@
+{
+  "provenance": {
+    "source_line": 3,
+    "declaration_sha256": "d9c4906a702b2efac908c9af63ad50fe568dd86a56a1a076c9d84bf9e21dd747",
+    "outer_tools": [
+      "clock.sleep",
+      "functions.exec",
+      "functions.request_user_input",
+      "functions.request_user_input_async",
+      "functions.wait"
+    ],
+    "nested_tools": [
+      "apply_patch",
+      "clock__curr_time",
+      "create_goal",
+      "exec_command",
+      "get_goal",
+      "list_mcp_resource_templates",
+      "list_mcp_resources",
+      "read_mcp_resource",
+      "update_goal",
+      "view_image",
+      "web__run",
+      "write_stdin"
+    ],
+    "difference_from_live_research_web_reviewed_0_172_0": {
+      "outer_removed": [
+        "functions.send_message_to_user_async"
+      ],
+      "outer_added": [],
+      "nested_delta": []
+    },
+    "equivalent_profile": "live_smoke_reviewed_0.172.0 plus nested web__run",
+    "recommendation": "Add only the complete observed whole profile when web_enabled. Do not change executable tool permissions or RPC item allowlists.",
+    "scope": "Only additional_tools metadata read for this inventory; no prompt/auth copied."
+  },
+  "additional_tools": {
+    "type": "additional_tools",
+    "role": "developer",
+    "tools": [
+      {
+        "type": "namespace",
+        "name": "functions",
+        "description": "Synthetic namespace description.",
+        "tools": [
+          {
+            "type": "custom",
+            "name": "exec",
+            "description": "declare const tools: { apply_patch(\ndeclare const tools: { create_goal(\ndeclare const tools: { exec_command(\ndeclare const tools: { get_goal(\ndeclare const tools: { list_mcp_resource_templates(\ndeclare const tools: { list_mcp_resources(\ndeclare const tools: { read_mcp_resource(\ndeclare const tools: { update_goal(\ndeclare const tools: { view_image(\ndeclare const tools: { write_stdin(\ndeclare const tools: { clock__curr_time(\ndeclare const tools: { web__run(",
+            "format": {
+              "type": "grammar",
+              "syntax": "lark",
+              "definition": "\nstart: pragma_source | plain_source\npragma_source: PRAGMA_LINE NEWLINE SOURCE\nplain_source: SOURCE\n\nPRAGMA_LINE: /[ \\t]*\\/\\/ @exec:[^\\r\\n]*/\nNEWLINE: /\\r?\\n/\nSOURCE: /[\\s\\S]+/\n"
+            }
+          },
+          {
+            "type": "function",
+            "name": "wait",
+            "description": "Synthetic tool description.",
+            "strict": false,
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "cell_id": {
+                  "type": "string",
+                  "description": "Identifier of the running exec cell."
+                },
+                "max_tokens": {
+                  "type": "number",
+                  "description": "Output token budget for this wait call. Defaults to 10000 tokens."
+                },
+                "terminate": {
+                  "type": "boolean",
+                  "description": "True stops the running exec cell; false or omitted waits for output."
+                },
+                "yield_time_ms": {
+                  "type": "number",
+                  "description": "Wait before yielding more output. Defaults to 10000 ms."
+                }
+              },
+              "required": [
+                "cell_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "type": "function",
+            "name": "request_user_input",
+            "description": "Synthetic tool description.",
+            "strict": false,
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "questions": {
+                  "type": "array",
+                  "description": "Questions to show the user. Prefer 1 and do not exceed 3",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "header": {
+                        "type": "string",
+                        "description": "Short header label shown in the UI (12 or fewer chars)."
+                      },
+                      "id": {
+                        "type": "string",
+                        "description": "Stable identifier for mapping answers (snake_case)."
+                      },
+                      "options": {
+                        "type": "array",
+                        "description": "Provide 2-3 mutually exclusive choices. Put the recommended option first and suffix its label with \"(Recommended)\". Do not include an \"Other\" option in this list; the client will add a free-form \"Other\" option automatically.",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "description": {
+                              "type": "string",
+                              "description": "One short sentence explaining impact/tradeoff if selected."
+                            },
+                            "label": {
+                              "type": "string",
+                              "description": "User-facing label (1-5 words)."
+                            }
+                          },
+                          "required": [
+                            "label",
+                            "description"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "question": {
+                        "type": "string",
+                        "description": "Single-sentence prompt shown to the user."
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "header",
+                      "question",
+                      "options"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "questions"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "type": "function",
+            "name": "request_user_input_async",
+            "description": "Synthetic tool description.",
+            "strict": false,
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "questions": {
+                  "type": "array",
+                  "description": "One or more self-contained questions to present together, in display order.",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "options": {
+                        "type": "array",
+                        "description": "Suggested answers, in display order. Put the recommended answer first; the first option is preselected by default. The user can select one option or enter a free-text answer. Do not include an Other option or a free-text placeholder; the UI provides free-text input automatically. Omit options for a free-text-only question.",
+                        "items": {
+                          "type": "string"
+                        },
+                        "minItems": 1
+                      },
+                      "title": {
+                        "type": "string",
+                        "description": "The complete question shown to the user, including any context needed to answer it."
+                      }
+                    },
+                    "required": [
+                      "title"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "questions"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ]
+      },
+      {
+        "type": "namespace",
+        "name": "clock",
+        "description": "Synthetic namespace description.",
+        "tools": [
+          {
+            "type": "function",
+            "name": "sleep",
+            "description": "Synthetic tool description.",
+            "strict": false,
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "duration_ms": {
+                  "type": "number",
+                  "description": "How long to sleep in milliseconds. Must be between 1 and 43200000."
+                }
+              },
+              "required": [
+                "duration_ms"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "sanitization": "Derived from observed diagnostic metadata. Personal paths and session identifiers are removed or replaced with synthetic values. Tool schemas, outputs and tested relationships are retained; this fixture is not a fresh validation result."
+}
