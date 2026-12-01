@@ -14,7 +14,7 @@ From this repository folder, preview the example settings:
 python3 scripts/experiment.py examples/p5-fcc/experiment.json
 ```
 
-The preview does not create an experiment or make model requests. Review the task files, available models, destination and allowances before launching. The saved models and budgets are illustrative choices, not universal defaults. The [example guide](examples/p5-fcc/README.md) explains personal settings copies and the explicit live launch command.
+The preview does not create an experiment or make model requests. Choose a fresh experiment name for each live launch; existing experiment folders are preserved. Review the task files, available models, destination and allowances before launching. The saved models and budgets are illustrative choices, not universal defaults. The [example guide](examples/p5-fcc/README.md) explains personal settings copies and the explicit live launch command.
 
 Completed coordinated experiments place readable reports in `results/` and technical records in `run_details/`. Actual experiment outputs and account state belong outside this source repository.
 
