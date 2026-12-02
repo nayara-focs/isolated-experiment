@@ -1,8 +1,11 @@
-# Save model and usage settings
+# Manual configuration helper
 
-Use scripts/configure_run.py after creating a setup and passing its offline
-validation. This command saves explicit selections. It does not start a model,
-read authentication contents, change isolation policy or modify the task brief.
+Normally, edit `experiment.json` and use [prepare.py](workflow.md).
+It saves model and usage settings automatically. You do not need this helper
+as an extra quick start step.
+
+For a setup you created manually, first pass its local isolation validation,
+then run from the repository:
 
 ```bash
 python3 scripts/configure_run.py \
@@ -12,32 +15,18 @@ python3 scripts/configure_run.py \
   subscription-smoke
 ```
 
-Model and limit values above illustrate the synthetic smoke test. Review them
-before use; other tasks require their own explicit choices. The configuration command checks
-syntax and current setup validation; it does not prove live model availability.
+`--root` is the parent directory; `subscription-smoke` is the existing run name.
+The model and limits above are illustrative smoke test settings.
 
-It saves two private operator records:
+Success prints `configured_not_started` and saves:
 
-* audit/monitor_config.json contains the recorded token target and elapsed limit.
-* audit/launch_settings.json contains the exact requested model and reasoning,
-  the monitor record hash and the current isolation evidence fingerprint.
+| File | Contents |
+| --- | --- |
+| `audit/launch_settings.json` | Model, reasoning and validation fingerprint. |
+| `audit/monitor_config.json` | Token target and elapsed time limit. |
 
-An existing monitor record is reused only when its limits match exactly and its
-implementation hash is current. Existing launch settings cannot be overwritten.
-If settings publication fails, only a new unchanged monitor record owned by that
-attempt may be removed; existing or changed records are preserved.
+This starts no model and does not change the task or isolation policy.
+Existing launch settings cannot be overwritten. Model availability is checked
+at live startup; a saved configuration alone does not prove readiness.
 
-The status is configured_not_started, with model_verification pending_live_check.
-The bounded smoke controller reads these records, verifies current hashes and
-the exact requested model/effort, attaches trusted usage reporting and honours
-the limits. See [Run the subscription smoke test](smoke.md). A saved configuration does not itself authorise or enable research.
-
-The existing lab.py monitor-status action can inspect the saved allowance:
-
-```bash
-python3 scripts/lab.py --root /path/to/experiment-parent monitor-status subscription-smoke
-```
-
-Using a separate configuration helper leaves the existing isolation checker and
-launcher unchanged, so saving these operator settings does not invalidate an
-otherwise current validation report. No API authentication fallback is offered.
+[Usage monitoring](monitoring.md) · [Subscription smoke test](smoke.md)

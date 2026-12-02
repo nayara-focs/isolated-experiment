@@ -1,68 +1,42 @@
 # Isolation boundary
 
-The launcher separates an experiment's local context and tool access from your
-normal Codex work. It uses your existing ChatGPT subscription; it does not create
-a separate operating system account or an independent subscription.
+The launcher uses your existing ChatGPT subscription with separate experimental
+state. It leaves your normal Codex settings and memory unchanged.
 
-## What the participant receives
+## Context and files
 
-Each participant starts a fresh session. The launcher copies the task and only
-the supporting files explicitly selected in the settings. It does not import
-existing chats, project notes or previous session history. Selected files are
-not sanitized: if you include chat excerpts in an input, the participant receives
-them. System and runtime instructions still apply.
+Each participant starts a fresh session with the selected task and supporting
+files. Existing chats, project notes and session history are not imported. Review
+your inputs: selected files are copied unchanged, including any private content.
+System and runtime instructions still apply.
 
-For a coordinated experiment, each participant has a private workspace. The
-coordinator copies the designated completed reports at the relevant stage;
-participants do not gain access to each other's working files or session history.
-See [the coordinator guide](coordinator.md) for the handoff sequence.
+Experimental settings disable personal memory use and generation, normal project
+instruction discovery, unrelated skills, plugins, personal connectors and browser
+automation.
 
-## How local access is restricted
+Native permissions restrict the participant's local tools to its workspace, with
+exceptions for necessary system files, Command Line Tools and narrow CLI runtime
+aliases. Other projects, stored chats, private control records and other
+participants' workspaces are blocked. Git ignore rules do not enforce this boundary.
 
-A separate experimental configuration disables personal memory use and generation,
-normal project instruction discovery, unrelated skills, plugins, personal
-connectors and browser automation. Your normal Codex configuration is not edited.
+The [coordinator](coordinator.md) copies designated completed reports between
+participants at each stage. Their private working files and histories stay separate.
 
-Native filesystem permissions deny access outside the participant's workspace,
-with narrow exceptions for necessary operating system files, Command Line Tools
-and CLI runtime aliases. Other project folders, stored chats, private control
-records and sibling participant workspaces are outside the allowed boundary.
-The launcher restricts permissions directly; it does not rely only on telling
-the model to avoid files. Git ignore rules are not part of this boundary.
+## Authentication and web
 
-The trusted launcher and CLI still need account access. Preparation copies the
-existing subscription login into private control storage. The participant's local
-filesystem tools are denied access to that storage. The account state must never
-be published with source code or shared results. There is no API billing fallback.
+The trusted launcher and CLI need account access. Preparation copies your
+subscription login into private control storage, which the participant's local
+tools cannot read. Keep this storage out of shared results and source repositories.
+There is no API billing fallback or separate operating system account.
 
-## Internet access
+`web` controls public hosted search. Shell networking and authenticated browser
+access remain disabled. Search can find public information, including your own
+repositories; existing model knowledge is unaffected.
 
-The `web` setting controls public hosted web search. Shell networking remains
-disabled, as do personal connectors and authenticated browser tools. Public
-search can find public papers, repositories and writeups, including your own.
-Disabling local file access does not remove that public information or knowledge
-already learned by the model.
+## Validation limits
 
-## What validation establishes
-
-Preparation runs local checks using synthetic private files to test the allowed
-and denied paths, including unrelated notes, history and sibling workspaces.
-It also checks the saved configuration and selected CLI. Changes to approved
-inputs, settings or checking code invalidate the relevant evidence.
-
-An offline pass is evidence about the tested local boundary. It does not certify
-all hosted service context, every future tool path or every CLI version. Live
-startup separately verifies subscription authentication, exact model settings
-and the reviewed runtime interface; incompatible settings stop the run.
-See [monitoring and validation](monitoring.md) for checks and limitations.
-
-## Usage and failures
-
-The operational token metric is input tokens minus cached input tokens plus
-output tokens. It is a soft stopping target, not a hard cap or subscription
-billing meter. Reports may arrive after a response has exceeded the target;
-interrupted responses may have unreported usage.
-
-The launcher preserves partial work and records failures. It does not automatically
-restart an experiment or increase its allowance. Retries internal to the CLI or
-provider are not separately certified. See [usage monitoring](monitoring.md).
+The supported platform is Apple Silicon macOS with a compatible native Codex CLI.
+[Local checks](monitoring.md) test the configured file boundary. They do not certify
+every hosted service, tool path or CLI version. Live startup separately checks
+subscription authentication, exact model settings and the reviewed runtime
+interface. Incompatible settings stop execution.

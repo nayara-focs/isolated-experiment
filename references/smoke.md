@@ -1,62 +1,39 @@
-# Run the subscription smoke test
+# Subscription smoke test
 
-The `smoke.py` controller is limited to the two reply technical test in
-`tests/examples/subscription-smoke/task.md`. It does not
-launch arbitrary research. First create and validate a fresh setup and save its
-model and usage settings with configure_run.py.
+This checks subscription access and cumulative token recording with two exact
+replies. It uses the fixed [smoke task](../tests/examples/subscription-smoke/task.md),
+not a research task.
 
-Inspect the saved plan without starting a process or changing the setup:
+## Prepare
+
+Copy the [smoke example folder](../tests/examples/subscription-smoke/) and review
+its `experiment.json`. Choose a fresh name. The example uses Luna, low reasoning,
+25,000 soft tokens, 180 seconds and no web.
+
+From the repository:
 
 ```bash
-python3 scripts/smoke.py --root /path/to/experiment-parent subscription-smoke
+python3 scripts/prepare.py --preview /path/to/smoke-copy/experiment.json
+python3 scripts/prepare.py /path/to/smoke-copy/experiment.json
 ```
 
-The user can start the live test explicitly:
+Neither command starts a model. Successful preparation prints the exact
+`smoke.py --run-live` command for your chosen destination and name.
 
-```bash
-python3 scripts/smoke.py --root /path/to/experiment-parent --run-live subscription-smoke
-```
+## Launch and inspect
 
-It provides the saved task.md and requests CHECK_1 and CHECK_2 in one fresh session.
-The example selects gpt-6-luna, low reasoning, 25,000 soft recorded tokens
-and 180 seconds for the whole session. Review these settings before use.
-The controller reads the selected settings from the saved records.
-The first reply and its native receipt must reconcile with cumulative counters
-before the second request. Subscription account type, exact model, reasoning,
-web access and permissions are checked before the first request. The controller
-never retries, resumes or substitutes a model and never falls back to API billing.
-Internal native retry behavior is not separately certified.
+Run that printed command when ready to use your subscription. Success prints
+`SMOKE_1_OK`, `SMOKE_2_OK` and `Smoke passed`.
 
-Successful terminal output includes SMOKE_1_OK, SMOKE_2_OK and Smoke passed,
-with cumulative recorded usage and remaining allowance. Results are saved in
-these private operator files:
+Inside the run folder, read `audit/smoke_report.json` for the replies, status,
+usage and limitations. `audit/usage_status.json` holds cumulative accounting.
 
-* audit/smoke_report.json contains the outcome, replies, usage and limitations.
-* audit/usage_status.json provides the ordinary monitor-status result.
-* audit/smoke_monitor.json is a copy of that usage snapshot.
-* audit/smoke_STARTED.json prevents automatic reuse of an attempted setup.
+On failure, inspect the recorded reason. Keep the failed attempt; another test
+needs a fresh name. Do not remove attempt markers or reset recorded usage.
 
-If it fails, inspect the saved reason before trying anything else. This launcher
-refuses a second attempt in the same setup. Configuration files remain historical
-inputs; the smoke report records the live outcome.
+The test checks the exact subscription, model, settings and usage receipts;
+observable tool calls abort it. It does not exhaust the limits or certify all
+hosted context and tools. Targets remain soft, with possible overshoot or
+unreported interrupted usage. There is no API fallback.
 
-The token allowance is a soft target for input minus cached input plus output,
-not a billing meter or hard cap. In flight work can overshoot and interrupted
-usage can remain unreported. The time limit covers startup and both turns, plus
-bounded shutdown grace. This test does not deliberately exhaust either limit.
-
-The task prohibits tools, and observable tool use aborts the test. This is not a
-claim that all built in tools are removed. Existing permissions still apply.
-Success verifies this narrow subscription and accounting connection; it does not
-certify every hosted context or tool behavior or enable general research launch.
-
-Native startup records include additional_tools declarations describing available
-tools. The smoke parser validates exact reviewed declaration profiles separately
-from actual calls. It records the observed profile and declaration hash. The live
-CLI 0.172.0 inventory includes goal controls absent from offline diagnostics, and
-omits one messaging control. This difference is explicitly recorded; it does not
-establish isolation of every hosted tool. Actual calls still stop the test.
-
-A failed live attempt remains preserved. Prepare a new run name with the same
-approved brief, validate it and save the chosen model and allowance before trying
-again. Do not delete the attempt marker or reset the original recorded usage.
+[Monitoring and limits](monitoring.md) · [Run an actual task](workflow.md)
