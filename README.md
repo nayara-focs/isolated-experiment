@@ -48,10 +48,15 @@ python3 scripts/prepare.py --preview ~/Projects/experiment-specs/first-task/expe
 # Still no model calls.
 python3 scripts/prepare.py ~/Projects/experiment-specs/first-task/experiment.json
 
+# Optional: repeat the local checks and display their evidence. No model calls.
+python3 scripts/check.py ~/Projects/experiment-specs/first-task/experiment.json
+
 # After preparation reports configured_not_started, start the task.
 python3 scripts/run.py --run-live ~/Projects/experiment-specs/first-task/experiment.json
 ```
 Only the last command uses your subscription allowance. Leave task files and settings unchanged after preparation. For another attempt, choose a fresh `name`; existing runs are preserved.
+
+Preparation shows the isolation results and saves `audit/validation.md`. The optional check prints the settings and evidence paths too. It requires a fresh, unchanged single task; [check details and limits](references/monitoring.md#optional-visible-check).
 
 ### 4. Read the output
 

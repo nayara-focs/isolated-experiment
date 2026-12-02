@@ -368,6 +368,10 @@ class SmokeTests(unittest.TestCase):
         result = smoke.preflight(self.root, run, lab=fake_lab, settings_io=settings_io)
         self.assertEqual(result.selections['model'], 'gpt-6-luna')
         self.assertEqual(before, {str(p): p.read_bytes() for p in experiment.rglob('*') if p.is_file()})
+        record('isolation.json', {'status': 'failed', 'fingerprint': fingerprint})
+        with self.assertRaisesRegex(ValueError, 'changed during the smoke'):
+            smoke.check_frozen(result)
+        (audit / 'isolation.json').write_bytes(before[str(audit / 'isolation.json')])
         for bad_key, bad_value in (('api_fallback', True), ('research_started', True),
                                    ('token_target', 25001), ('monitor_config_sha256', 'changed'),
                                    ('isolation_fingerprint', {'different': True})):

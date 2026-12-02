@@ -604,22 +604,12 @@ def validate_setup(root, run, cli, expected_config):
         experiment, cli, expected_config, environment, launcher_path=Path(__file__))
     report['launcher_sha256'] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     report['research_launch_allowed'] = False
+    report['cli_version'] = json.loads((experiment / 'audit/setup.json').read_text()).get('cli_version')
     save_audit_json(experiment / 'audit' / 'isolation.json', report)
-    lines = ['# Setup validation', '',
-             'Offline validation: ' + report['status'] + '. Research launch remains disabled.', '',
-             'No model call was made. Local diagnostics used disposable state without credentials.', '',
-             '| Check | Status |', '| :--- | :--- |']
-    for check in report.get('checks', []):
-        lines.append('| ' + check['name'] + ' | ' + check.get('status',
-                     'passed' if check.get('passed') else 'failed') + ' |')
-    lines += ['', 'Detailed results and evidence hashes are in isolation.json.',
-              'Changing the inputs, configuration, executable or checking code invalidates that evidence.',
-              'Subscription service behavior, hosted browsing and live tool behavior are not certified',
-              'by these local tests. Token monitoring is tested separately with synthetic events.', '']
     path = experiment / 'audit' / 'validation.md'
     if path.is_symlink():
         raise ValueError('Validation report must not be a symbolic link.')
-    write_private(path, '\n'.join(lines))
+    write_private(path, load_helper('isolation_report').render(report, experiment, markdown=True))
     return report
 
 

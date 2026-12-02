@@ -237,6 +237,12 @@ model responses. It does not coordinate participants or resume interrupted sessi
 The older independent P5/FCC role files remain in examples/p5-fcc/ for inspection;
 use its top level schema 2 settings file for the full coordinated protocol.
 
+Preparation displays local isolation evidence. For a fresh unchanged independent
+setup, scripts/check.py accepts the original experiment.json and repeats those
+checks without model calls. Do not run it on coordinator participants or reuse it
+to approve changed settings. See the [optional visible check](references/monitoring.md#optional-visible-check)
+for report paths and limits; hosted behavior must remain labelled untested.
+
 From this skill's source folder, preview a proposed location:
 
 ```bash

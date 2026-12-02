@@ -48,6 +48,11 @@ python3 scripts/prepare.py /path/to/experiment.json
 Neither command starts a model. Successful preparation prints
 `configured_not_started`. Keep task, inputs and settings unchanged afterward.
 
+To repeat the checks before launch, optionally run
+`python3 scripts/check.py /path/to/experiment.json`.
+It prints observed isolation results and settings paths, with no model calls.
+See [check details](monitoring.md#optional-visible-check).
+
 ## 3. Launch
 
 ```bash

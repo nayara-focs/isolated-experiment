@@ -19,6 +19,29 @@ not authenticated service behavior or hosted browsing. Live startup checks the
 subscription, model settings and runtime interface separately. See
 [isolation details](isolation.md).
 
+## Optional visible check
+
+After single task preparation, before launch:
+
+```bash
+python3 scripts/check.py /path/to/experiment.json
+```
+
+Use the original settings file. The command repeats native probes and displays
+expected versus observed access, effective memory controls and startup evidence.
+It prints absolute settings and report paths. All observations go to
+`audit/isolation.json`; the readable table goes to `audit/validation.md`.
+No model calls or authentication content reads occur.
+
+Stale, changed or previously attempted setups are refused. Failed checks block
+launch. Checks and single task launches cannot run concurrently on the same setup.
+After a launcher update, prepare a fresh setup. Do not use this command on a
+coordinator participant: its checks are displayed during preparation and saved
+in `run_details/participants/<role>/audit/validation.md`.
+
+Hosted behavior remains **not tested** here. Hidden provider context cannot be
+certified by local tests or a model claiming that it cannot read your chats.
+
 ## Recorded usage
 
 ```text

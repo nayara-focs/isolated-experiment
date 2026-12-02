@@ -118,6 +118,7 @@ def preflight(settings_path, *, preparation=None):
         audit / 'isolation.json', state / 'config.toml', audit / 'launch_settings.json',
         audit / 'monitor_config.json', Path(lab.__file__), Path(io.__file__), Path(preparation.__file__),
         Path(__file__), *copied]
+    frozen.append(Path(__file__).with_name('execution_lock.py'))
     for name in ('monitor', 'isolation', 'compatibility', 'smoke'):
         frozen.append(Path(lab.load_helper(name).__file__))
     # The executable may exceed the bounded text-file read size. recorded_cli has
@@ -497,6 +498,11 @@ class TaskRun:
         self.final_response = '\n\n'.join(finals)
 
     def execute(self):
+        with helper('execution_lock').guard(self.plan.audit.parent):
+            return self._execute_locked()
+
+    def _execute_locked(self):
+        """Caller owns the execution guard through final report publication."""
         status, reason, interrupted, exit_code = 'failed', None, False, None
         self.plan.io.publish_record(self.plan.audit / 'run_STARTED.json', {
             'schema_version': 1, 'started_utc': datetime.now(timezone.utc).isoformat(),
@@ -577,15 +583,19 @@ def main(argv=None):
     parser.add_argument('--run-live', action='store_true', help='Explicitly start the approved task once.')
     args = parser.parse_args(argv)
     try:
-        plan = preflight(args.settings)
         if not args.run_live:
+            plan = preflight(args.settings)
             print(json.dumps({'status': 'preview_only', 'experiment': str(plan.experiment),
                 'model': plan.selections['model'], 'reasoning': plan.selections['reasoning'],
                 'limits': plan.limits, 'web': plan.web_enabled, 'approved_inputs': plan.input_names,
                 'task_sha256': digest(plan.task.encode()), 'model_requests': 0,
                 'next_step': 'Use --run-live only when you choose to start this approved task.'}, indent=2))
             return 0
-        return 0 if TaskRun(plan).execute()['status'] == 'completed' else 1
+        selected = helper('prepare').load_plan(args.settings, require_new=False)
+        with helper('execution_lock').guard(selected.experiment):
+            plan = preflight(args.settings)
+            require(plan.experiment == selected.experiment, 'Experiment destination changed before launch.')
+            return 0 if TaskRun(plan)._execute_locked()['status'] == 'completed' else 1
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
 

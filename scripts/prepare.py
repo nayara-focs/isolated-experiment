@@ -201,6 +201,7 @@ def prepare(plan, *, emit=print, smoke=None, managed_by_coordinator=False):
         require(lab.configuration_form(actual, expected) is not None,
                 'Saved isolation policy differs from the requested setup.')
         report = lab.validate_setup(plan.root, spec['name'], cli, actual)
+        emit(helper('isolation_report').render(report, plan.experiment, settings_path=plan.path))
         require(report.get('status') == 'passed' and lab.load_helper('isolation').evidence_current(
             report, plan.experiment, cli, launcher_path=Path(lab.__file__)),
             'Isolation validation did not pass with current evidence. Inspect audit/isolation.json.')

@@ -103,7 +103,9 @@ class OperatorActionTests(unittest.TestCase):
         helper = mock.Mock()
         helper.validate.return_value = {'status': 'failed', 'checks': [],
                                         'research_launch_allowed': True}
-        with mock.patch.object(lab, 'load_helper', return_value=helper), \
+        original_helper = lab.load_helper
+        with mock.patch.object(lab, 'load_helper', side_effect=lambda name:
+                               helper if name == 'isolation' else original_helper(name)), \
              contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as raised:
             lab.main(['--root', str(self.root), 'validate', 'demo'])
         self.assertEqual(raised.exception.code, 1)

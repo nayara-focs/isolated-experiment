@@ -140,9 +140,10 @@ def preflight(root, run, *, lab=None, settings_io=None):
     for name in ('smoke_STARTED.json', 'smoke_monitor.json', 'usage_status.json', 'smoke_report.json'):
         require(not (audit / name).exists() and not (audit / name).is_symlink(),
                 'This smoke was already attempted; automatic retry is disabled.')
-    frozen = [task_path, state / 'config.toml', audit / 'launch_settings.json',
+    frozen = [task_path, state / 'config.toml', audit / 'isolation.json', audit / 'launch_settings.json',
               audit / 'monitor_config.json', Path(lab.__file__), Path(io.__file__), cli,
               Path(__file__)]
+    frozen.append(Path(__file__).with_name('execution_lock.py'))
     for helper in ('monitor', 'isolation', 'compatibility'):
         frozen.append(Path(lab.load_helper(helper).__file__))
     return SimpleNamespace(lab=lab, io=io, root=root, run=run, experiment=experiment,
@@ -467,6 +468,11 @@ class Smoke:
                   ' cumulative recorded tokens, ' + str(self.monitor.snapshot()['remaining_tokens']) + ' remaining.')
 
     def execute(self):
+        with module('execution_lock').guard(self.plan.audit.parent):
+            return self._execute_locked()
+
+    def _execute_locked(self):
+        """Caller owns the execution guard through final report publication."""
         status, reason, interrupted, exit_code = 'failed', None, False, None
         self.plan.io.publish_record(self.plan.audit / 'smoke_STARTED.json', {
             'schema_version': 1, 'started_utc': datetime.now(timezone.utc).isoformat(),
@@ -525,14 +531,21 @@ def main(argv=None):
     parser.add_argument('run')
     args = parser.parse_args(argv)
     try:
-        plan = preflight(args.root, args.run)
         if not args.run_live:
+            plan = preflight(args.root, args.run)
             print(json.dumps({'status': 'preview_only', 'model': plan.selections['model'],
                 'reasoning': plan.selections['reasoning'], 'limits': plan.limits,
                 'checks': ['CHECK_1', 'CHECK_2'], 'model_requests': 0,
                 'research_launch_allowed': False}, indent=2))
             return 0
-        return 0 if Smoke(plan).execute()['status'] == 'passed' else 1
+        lab = module('lab')
+        root = lab.resolve_root(args.root)
+        lab.paths(root, args.run)
+        experiment = root / args.run
+        with module('execution_lock').guard(experiment):
+            plan = preflight(root, args.run)
+            require(plan.experiment == experiment, 'Experiment destination changed before launch.')
+            return 0 if Smoke(plan)._execute_locked()['status'] == 'passed' else 1
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
 

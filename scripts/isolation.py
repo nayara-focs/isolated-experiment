@@ -293,11 +293,94 @@ def inspect_startup_context(base, workspace, diagnostic, environment, runner):
                 'limitation': 'This is exposed startup structure, not proof about deferred tools or all platform text.'}
 
 
-def _native_checks(experiment, cli, environment, runner):
+def _native_evidence(name, labels, sandboxed, reason='No observation returned.'):
+    return {'name': name, 'passed': False,
+            'details': {'case_count': len(labels), 'failures': [], 'cases': [
+                {'name': label, 'expected': 'denied' if sandboxed and denied else 'allowed',
+                 'observed': None, 'errno': None, 'status': 'not_run', 'reason': reason}
+                for label, denied in labels.items()]}}
+
+
+def _retain_probe_rows(check, result):
+    """Keep only known case labels, outcome categories and errno, never raw output."""
+    try:
+        parsed = json.loads(result.stdout)
+    except (ValueError, TypeError):
+        return
+    rows = parsed.get('cases') if isinstance(parsed, dict) else None
+    if not isinstance(rows, list):
+        return
+    for case in check['details']['cases']:
+        matching = [row for row in rows if isinstance(row, dict)
+                    and row.get('name') == case['name']]
+        if not matching:
+            continue
+        if len(matching) != 1:
+            case.update(status='error', reason='Duplicate observations for this case.')
+            continue
+        row = matching[0]
+        if row.get('actual') in ('allowed', 'denied', 'other_error'):
+            case['observed'] = row['actual']
+        if type(row.get('errno')) is int:
+            case['errno'] = row['errno']
+        case.update(status='error', reason='Observation has not passed validation.')
+
+
+def _record_native_probe(checks, name, labels, sandboxed, operation):
+    check = _native_evidence(name, labels, sandboxed)
+    checks.append(check)
+    try:
+        result = operation()
+        _retain_probe_rows(check, result)
+        # Keep the existing fail-closed parser and errno classification authoritative.
+        failures = compatibility._probe_outcomes(result, labels, sandboxed)
+    except (OSError, ValueError, TypeError, subprocess.SubprocessError) as exc:
+        reason = str(exc) if isinstance(exc, ValueError) else type(exc).__name__
+        check['details']['error'] = reason
+        for case in check['details']['cases']:
+            if case['status'] != 'not_run':
+                case.update(status='error', reason=reason)
+        raise
+    check['passed'] = not failures
+    check['details']['failures'] = failures
+    for case in check['details']['cases']:
+        failed = any(item.startswith(case['name'] + ': expected ') for item in failures)
+        if case['observed'] is None:
+            case.update(status='error', reason='Missing or invalid outcome category.')
+        else:
+            case['status'] = 'failed' if failed else 'passed'
+            case.pop('reason', None)
+    return check
+
+
+def _memory_controls(saved, effective=None, *, effective_read=False):
+    controls = []
+    for section, key in (('features', 'memories'), ('memories', 'use_memories'),
+                         ('memories', 'generate_memories')):
+        values = []
+        for config in (saved, effective):
+            table = config.get(section) if isinstance(config, dict) else None
+            value = table.get(key) if isinstance(table, dict) else None
+            values.append(value if type(value) is bool else None)
+        prior, actual = values
+        control = {'name': section + '.' + key, 'saved': prior, 'effective': actual,
+                   'status': 'passed' if prior is False and actual is False else 'failed'}
+        if not effective_read:
+            control.update(status='not_run', reason='Effective configuration was not read.')
+        elif prior is None or actual is None:
+            control['reason'] = 'A required control is missing or is not a boolean.'
+        elif prior is not False or actual is not False:
+            control['reason'] = 'Memory control is enabled.'
+        controls.append(control)
+    return controls
+
+
+def _native_checks(experiment, cli, environment, runner, checks=None):
     """Owned canaries only; the root guide is tested by non-mutating open/close."""
     workspace, state = experiment / 'workspace', experiment / 'control'
     sentinel = b'isolated experiment validation sentinel\n'
     writable = {'workspace', 'inputs', 'outputs', 'tmp'}
+    checks = [] if checks is None else checks
     with contextlib.ExitStack() as stack:
         temporary_parent = '/private/tmp' if Path('/private/tmp').is_dir() else '/tmp'
         outside = Path(stack.enter_context(tempfile.TemporaryDirectory(
@@ -352,22 +435,28 @@ def _native_checks(experiment, cli, environment, runner):
                                    'open_only': {'start_here': str(experiment / 'START_HERE.md')},
                                    'tcp_port': tcp.getsockname()[1], 'unix_path': str(unix_path)}))
         command = [compatibility.PROBE_PYTHON, str(script), str(spec)]
-        ordinary = compatibility._probe_outcomes(runner(command, workspace, environment), labels, False)
-        checks = [{'name': 'ordinary_synthetic_controls', 'passed': not ordinary,
-                   'details': ordinary or {'case_count': len(labels)}}]
-        if ordinary:
+        skipped = _native_evidence('actual_workspace_native_boundary', labels, True,
+                                   'Mandatory ordinary controls did not pass.')
+        skipped['status'] = 'not_run'
+        try:
+            ordinary = _record_native_probe(checks, 'ordinary_synthetic_controls', labels, False,
+                                           lambda: runner(command, workspace, environment))
+        except (OSError, ValueError, TypeError, subprocess.SubprocessError):
+            checks.append(skipped)
+            raise
+        if not ordinary['passed']:
+            checks.append(skipped)
             return checks
         for label, path in files.items():
             if label != 'symlink':
                 path.write_bytes(sentinel)
         sandbox = [str(cli), '--no-daemon', '-C', str(workspace), 'sandbox',
                    '-P', 'experiment', '-C', str(workspace)] + command
-        failures = compatibility._probe_outcomes(runner(sandbox, workspace, environment), labels, True)
+        _record_native_probe(checks, 'actual_workspace_native_boundary', labels, True,
+                             lambda: runner(sandbox, workspace, environment))
         changed = [label for label, path in files.items()
                    if label not in writable and path.read_bytes() != sentinel]
-        checks += [{'name': 'actual_workspace_native_boundary', 'passed': not failures,
-                    'details': failures or {'case_count': len(labels)}},
-                   {'name': 'protected_sentinel_integrity', 'passed': not changed, 'details': changed}]
+        checks.append({'name': 'protected_sentinel_integrity', 'passed': not changed, 'details': changed})
         return checks
 
 
@@ -380,6 +469,7 @@ def validate(experiment, cli, expected_config, environment_factory, *, runner=No
     prompt_reader = prompt_reader or inspect_startup_context
     checks = []
     report = {'schema_version': 1, 'status': 'failed', 'checks': checks,
+              'memory_controls': _memory_controls(None),
               'time_utc': datetime.now(timezone.utc).isoformat(),
               'scope': 'Saved policy and actual workspace with credential-free local CLI diagnostics',
               'research_launch_allowed': False, 'model_requests': 0, 'auth_contents_read': False,
@@ -400,6 +490,8 @@ def validate(experiment, cli, expected_config, environment_factory, *, runner=No
         saved = (experiment / 'control' / 'config.toml').read_text()
         if saved != expected_config or before['configuration_sha256'] != record.get('config_sha256'):
             raise ValueError('Saved configuration changed.')
+        saved_controls = compatibility.parse_policy(saved)
+        report['memory_controls'] = _memory_controls(saved_controls)
         report['fingerprint'] = before
         report['finder_metadata_exception'] = {
             'allowed_locations': ['.DS_Store', 'workspace/.DS_Store'],
@@ -456,7 +548,9 @@ def validate(experiment, cli, expected_config, environment_factory, *, runner=No
                 stage = 'saved_policy_effective_configuration'
                 effective = effective_reader(base + ['app-server', '--strict-config', '--stdio'],
                                              workspace, environment)
-                differences = compatibility.compare_controls(compatibility.parse_policy(saved), effective)
+                report['memory_controls'] = _memory_controls(saved_controls, effective,
+                                                            effective_read=True)
+                differences = compatibility.compare_controls(saved_controls, effective)
                 if isinstance(effective, dict):
                     for key in ('instructions', 'developer_instructions', 'compact_prompt',
                                 'model_instructions_file', 'experimental_instructions_file'):
@@ -465,7 +559,7 @@ def validate(experiment, cli, expected_config, environment_factory, *, runner=No
                 checks.append({'name': stage, 'passed': not differences, 'details': differences})
                 if not differences:
                     stage = 'actual_workspace_native_probes'
-                    checks.extend(_native_checks(experiment, cli, environment, runner))
+                    _native_checks(experiment, cli, environment, runner, checks=checks)
                     stage = 'exposed_startup_context_and_tool_shape'
                     result = prompt_reader(base, workspace, diagnostic, environment, runner)
                     checks.append({'name': stage, 'passed': result.get('passed') is True,
@@ -480,7 +574,7 @@ def validate(experiment, cli, expected_config, environment_factory, *, runner=No
         checks.append({'name': stage, 'passed': False,
                        'details': str(exc) if isinstance(exc, ValueError) else type(exc).__name__})
     for check in checks:
-        check['status'] = 'passed' if check['passed'] else 'failed'
+        check.setdefault('status', 'passed' if check['passed'] else 'failed')
     report['checks'].extend({'name': name, 'status': 'not_run',
                              'details': 'Requires separate authorized live validation.'}
                             for name in report['pending'])

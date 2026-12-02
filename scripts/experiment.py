@@ -237,7 +237,7 @@ class Coordinator:
             path.mkdir(mode=0o700)
         self.plan.lab.write_bytes_private(self.audit / 'approved_experiment.json', self.plan.content)
         self.coordinator_hashes[str(self.audit / 'approved_experiment.json')] = sha(self.plan.content)
-        for name in ('experiment', 'persistent', 'handoff', 'presentation', 'prepare', 'run', 'lab', 'monitor', 'isolation', 'compatibility', 'configure_run', 'smoke'):
+        for name in ('experiment', 'persistent', 'handoff', 'presentation', 'prepare', 'run', 'lab', 'monitor', 'isolation', 'isolation_report', 'execution_lock', 'compatibility', 'configure_run', 'smoke'):
             file = Path(__file__).resolve().with_name(name + '.py')
             self.coordinator_hashes[str(file)] = helper('run').file_digest(file)
         self.write_record('STARTED.json', {'schema_version': 1, 'time_utc': datetime.now(timezone.utc).isoformat(),

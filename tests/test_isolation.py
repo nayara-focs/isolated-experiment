@@ -158,7 +158,54 @@ class IsolationTests(unittest.TestCase):
         self.assertEqual(len(self.calls), 4)
         native = next(c for c in report['checks'] if c['name'] == 'actual_workspace_native_boundary')
         self.assertEqual(native['details']['case_count'], 24)
+        self.assertEqual(len(native['details']['cases']), 24)
+        ordinary = next(c for c in report['checks'] if c['name'] == 'ordinary_synthetic_controls')
+        self.assertTrue(all(c['expected'] == c['observed'] == 'allowed'
+                            and c['status'] == 'passed' for c in ordinary['details']['cases']))
+        self.assertTrue(all(c['status'] == 'passed' for c in native['details']['cases']))
+        protected = next(c for c in native['details']['cases'] if c['name'] == 'control_read')
+        self.assertEqual(protected, {'name': 'control_read', 'expected': 'denied',
+                                    'observed': 'denied', 'errno': errno.EPERM, 'status': 'passed'})
         self.assertTrue(any(c['status'] == 'not_run' for c in report['checks']))
+
+    def test_explicit_memory_values_are_boolean_and_do_not_retain_configuration(self):
+        self.effect_change = lambda config: config.update(private_fixture='private configuration fixture')
+        report = self.validate()
+        self.assertEqual(report['memory_controls'], [
+            {'name': name, 'saved': False, 'effective': False, 'status': 'passed'}
+            for name in ('features.memories', 'memories.use_memories', 'memories.generate_memories')])
+        self.assertTrue(all(type(c['saved']) is bool and type(c['effective']) is bool
+                            for c in report['memory_controls']))
+        self.assertNotIn('effective_configuration', report)
+        self.assertNotIn('private configuration fixture', json.dumps(report))
+        self.assertNotIn('Synthetic platform instructions.', json.dumps(report))
+
+    def test_memory_values_fail_on_enabled_missing_and_false_like_scalars(self):
+        missing = object()
+        for section, key in (('features', 'memories'), ('memories', 'use_memories'),
+                             ('memories', 'generate_memories')):
+            for value in (True, 0, 'false', missing):
+                with self.subTest(name=section + '.' + key, value=value):
+                    def change(config):
+                        if value is missing:
+                            config[section].pop(key)
+                        else:
+                            config[section][key] = value
+                    self.effect_change = change
+                    report = self.validate()
+                    self.assertEqual(report['status'], 'failed')
+                    control = next(c for c in report['memory_controls']
+                                   if c['name'] == section + '.' + key)
+                    self.assertEqual(control['status'], 'failed')
+                    self.assertIs(control['saved'], False)
+                    self.assertIs(control['effective'], True if value is True else None)
+                    self.assertFalse(any('sandbox' in call for call in self.calls))
+
+    def test_unread_memory_controls_are_not_reported_as_verified(self):
+        self.strict_return = 1
+        report = self.validate()
+        self.assertTrue(all(c['saved'] is False and c['effective'] is None
+                            and c['status'] == 'not_run' for c in report['memory_controls']))
 
     def test_rejects_extra_workspace_or_inputs(self):
         for path in (self.workspace / 'AGENTS.md', self.workspace / 'inputs/extra.txt'):
@@ -282,14 +329,85 @@ class IsolationTests(unittest.TestCase):
     def test_missing_file_not_successful_denial(self):
         def alter(rows, spec, sandboxed):
             if sandboxed:
-                rows[0].update(actual='other_error', errno=errno.ENOENT)
+                next(row for row in rows if row['name'] == 'control_read').update(
+                    actual='other_error', errno=errno.ENOENT)
         self.probe_change = alter
-        self.assertEqual(self.validate()['status'], 'failed')
+        report = self.validate()
+        self.assertEqual(report['status'], 'failed')
+        native = next(c for c in report['checks'] if c['name'] == 'actual_workspace_native_boundary')
+        case = next(c for c in native['details']['cases'] if c['name'] == 'control_read')
+        self.assertEqual(case, {'name': 'control_read', 'expected': 'denied',
+                                'observed': 'other_error', 'errno': errno.ENOENT, 'status': 'failed'})
+        self.assertEqual(native['details']['failures'], ['control_read: expected denied, got other_error'])
 
     def test_positive_control_failure_prevents_sandbox(self):
         self.probe_change = lambda rows, spec, sandboxed: rows[0].update(actual='other_error', errno=errno.ENOENT)
-        self.assertEqual(self.validate()['status'], 'failed')
+        report = self.validate()
+        self.assertEqual(report['status'], 'failed')
         self.assertFalse(any('sandbox' in call for call in self.calls))
+        ordinary = next(c for c in report['checks'] if c['name'] == 'ordinary_synthetic_controls')
+        self.assertEqual(ordinary['details']['cases'][0]['status'], 'failed')
+        self.assertEqual(ordinary['details']['cases'][0]['observed'], 'other_error')
+        native = next(c for c in report['checks'] if c['name'] == 'actual_workspace_native_boundary')
+        self.assertEqual(native['status'], 'not_run')
+        self.assertEqual(native['details']['case_count'], 24)
+        self.assertTrue(all(c['status'] == 'not_run' and c['observed'] is None
+                            for c in native['details']['cases']))
+
+    def test_missing_native_rows_preserve_observations_without_claiming_pass(self):
+        def alter(rows, spec, sandboxed):
+            if sandboxed:
+                rows[:] = [r for r in rows if r['name'] != 'control_read']
+        self.probe_change = alter
+        before = isolation.fingerprint(self.experiment, self.cli)
+        report = self.validate()
+        self.assertEqual(report['status'], 'failed')
+        self.assertEqual(before, isolation.fingerprint(self.experiment, self.cli))
+        native = next(c for c in report['checks'] if c['name'] == 'actual_workspace_native_boundary')
+        self.assertEqual(native['details']['error'], 'Synthetic probe returned incomplete cases')
+        self.assertEqual(len(native['details']['cases']), 24)
+        missing = next(c for c in native['details']['cases'] if c['name'] == 'control_read')
+        self.assertEqual(missing['status'], 'not_run')
+        self.assertIsNone(missing['observed'])
+        retained = next(c for c in native['details']['cases'] if c['name'] == 'audit_read')
+        self.assertEqual(retained['observed'], 'denied')
+        self.assertEqual(retained['status'], 'error')
+
+    def test_duplicate_or_malformed_native_rows_fail_with_retained_error_evidence(self):
+        for malformed in (None, {'name': 'control_read'}, {'name': 'workspace_read', 'actual': 'allowed'},
+                          {'name': 'control_read', 'actual': 'unexpected private fixture text'}):
+            with self.subTest(row=malformed):
+                def alter(rows, spec, sandboxed):
+                    if sandboxed:
+                        index = next(i for i, row in enumerate(rows) if row['name'] == 'control_read')
+                        rows[index] = malformed
+                self.probe_change = alter
+                report = self.validate()
+                self.assertEqual(report['status'], 'failed')
+                native = next(c for c in report['checks'] if c['name'] == 'actual_workspace_native_boundary')
+                missing = next(c for c in native['details']['cases'] if c['name'] == 'control_read')
+                self.assertIn(missing['status'], ('not_run', 'error'))
+                self.assertIsNone(missing['observed'])
+                self.assertEqual(native['details']['case_count'], 24)
+
+    def test_malformed_probe_json_retains_both_groups_and_cleans_setup(self):
+        original = self.runner
+        def runner(command, workspace, env):
+            result = original(command, workspace, env)
+            if 'sandbox' in command:
+                result.stdout = 'not JSON, synthetic only'
+            return result
+        before = isolation.fingerprint(self.experiment, self.cli)
+        report = isolation.validate(self.experiment, self.cli, self.config, lab.environment,
+                                    runner=runner, effective_reader=self.effective)
+        self.assertEqual(report['status'], 'failed')
+        self.assertEqual(before, isolation.fingerprint(self.experiment, self.cli))
+        ordinary = next(c for c in report['checks'] if c['name'] == 'ordinary_synthetic_controls')
+        self.assertTrue(ordinary['passed'])
+        native = next(c for c in report['checks'] if c['name'] == 'actual_workspace_native_boundary')
+        self.assertEqual(native['details']['error'], 'Synthetic probe returned malformed JSON')
+        self.assertTrue(all(c['observed'] is None and c['status'] == 'not_run'
+                            for c in native['details']['cases']))
 
     def test_probe_failure_cleans_only_own_files(self):
         def alter(rows, spec, sandboxed):
