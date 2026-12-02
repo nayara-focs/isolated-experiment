@@ -3,6 +3,18 @@
 The launcher uses your existing ChatGPT subscription with separate experimental
 state. It leaves your normal Codex settings and memory unchanged.
 
+## Platform and enforcement
+
+This launcher supports Apple Silicon macOS only. Codex itself supports macOS,
+Linux and Windows, but this launcher uses macOS paths, executable checks and setup
+operations. Other platforms need adaptation and isolation testing before support
+can be claimed. Removing the platform check is not sufficient.
+
+On macOS, Codex applies permission rules through Apple's Seatbelt mechanism using
+`sandbox-exec`. The operating system enforces restrictions on local tool processes;
+no virtual machine or guest operating system is created. See OpenAI's
+[Inside the Codex sandbox](https://openai.com/index/inside-the-codex-sandbox/).
+
 ## Context and files
 
 Each participant starts a fresh session with the selected task and supporting

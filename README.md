@@ -6,6 +6,8 @@ Start with one agent below, or use the [LLM debate for scientific decision makin
 
 **Requirements:** Apple Silicon macOS, Python 3.11+, macOS Command Line Tools and a compatible native Codex CLI signed in with ChatGPT. This is experimental tooling, tested with CLI 0.172.0. [Setup details](references/workflow.md#requirements).
 
+Windows, Linux and Intel Macs are not supported by this launcher. See [platform support and enforcement](references/isolation.md#platform-and-enforcement).
+
 ## Quick start
 
 ### 1. Download the launcher
