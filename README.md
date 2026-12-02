@@ -79,6 +79,8 @@ Check the run report for failures or partial work. The [three agent example](exa
 - **Restricted files:** local tools can access the workspace and necessary system files. Other projects, stored chats and participants' private workspaces are blocked. Only selected inputs and designated reports are copied in.
 - **Optional web:** `web: true` allows public hosted search, including public repositories. It does not grant access to your local folders or personal connectors.
 
+**Scope:** These checks verify the tested local access restrictions and exposed startup settings. They cannot inspect or certify hidden context supplied by the hosted service.
+
 Token targets are **soft**, may be exceeded and do not measure subscription billing. [Isolation details](references/isolation.md) · [Usage monitoring](references/monitoring.md).
 
 ## Repository layout
